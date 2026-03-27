@@ -1,0 +1,34 @@
+name: Scrape & Deploy
+
+on:
+  schedule:
+    - cron: "0 9 1,15 * *"   # Bi-weekly: 1st and 15th of each month
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scrape-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Run scraper
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          CMD="python run.py --html index.html --output results.json"
+          [ -n "$ANTHROPIC_API_KEY" ] && CMD="$CMD --api-key $ANTHROPIC_API_KEY"
+          $CMD
+      - name: Push updated index.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html results.json
+          git diff --cached --quiet || git commit -m "Auto-update digest $(date -u +%Y-%m-%d)"
+          git push

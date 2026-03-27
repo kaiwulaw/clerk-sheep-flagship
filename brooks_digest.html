@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clerk Sheep Flagship — Law Review Digest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FAF7EF;
+    --cream-dark: #F0EBE0;
+    --ink: #1A1208;
+    --ink-mid: #3D3020;
+    --ink-light: #6B5C44;
+    --ink-faint: #A0906F;
+    --crimson: #8B1616;
+    --crimson-light: #B52020;
+    --crimson-bg: #F9EFEF;
+    --rule: #2D2416;
+    --tag-bg: #EAE4D6;
+    --tag-text: #3D3020;
+    --border: rgba(45,36,22,0.15);
+    --border-strong: rgba(45,36,22,0.35);
+    --shadow: rgba(26,18,8,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── MASTHEAD ── */
+  .masthead {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0;
+    border-bottom: 4px solid var(--crimson);
+  }
+  .masthead-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 32px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 24px;
+    min-height: 96px;
+  }
+  .masthead-left {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    line-height: 1.8;
+  }
+  .masthead-title {
+    text-align: center;
+    padding: 20px 0;
+    border-left: 1px solid rgba(250,247,239,0.15);
+    border-right: 1px solid rgba(250,247,239,0.15);
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .masthead-title h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(26px, 3.5vw, 44px);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--cream);
+    line-height: 1.1;
+    text-transform: uppercase;
+  }
+  .masthead-title .subtitle {
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--crimson-light);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .masthead-right {
+    text-align: right;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    line-height: 1.8;
+  }
+  .masthead-right .count {
+    font-size: 22px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: var(--cream);
+    font-weight: 600;
+    letter-spacing: 0;
+    display: block;
+    line-height: 1;
+    margin-bottom: 2px;
+  }
+
+  /* ── FILTER BAR ── */
+  .filterbar {
+    background: var(--cream-dark);
+    border-bottom: 1px solid var(--border-strong);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .filterbar-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1 1 220px;
+    min-width: 180px;
+  }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-faint);
+    font-size: 13px;
+    pointer-events: none;
+    font-family: 'Courier Prime', monospace;
+  }
+  .filterbar input[type="text"] {
+    width: 100%;
+    padding: 7px 12px 7px 28px;
+    background: var(--cream);
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .filterbar input[type="text"]:focus { border-color: var(--crimson); }
+  .filterbar input[type="text"]::placeholder { color: var(--ink-faint); font-style: italic; }
+  .filterbar select {
+    padding: 7px 10px;
+    background: var(--cream);
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: var(--ink-mid);
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .filterbar select:focus { border-color: var(--crimson); }
+  .btn-clear {
+    padding: 7px 12px;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .btn-clear:hover { border-color: var(--crimson); color: var(--crimson); }
+
+  /* ── MAIN LAYOUT ── */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 32px 60px;
+  }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+  .stat-item {
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+  .stat-item strong {
+    color: var(--ink);
+    font-size: 15px;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    margin-right: 4px;
+    letter-spacing: 0;
+  }
+  .stats-strip .divider {
+    color: var(--border-strong);
+    font-size: 18px;
+    line-height: 1;
+  }
+  .result-label {
+    margin-left: auto;
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+  }
+
+  /* ── SCHOOL FILTER PILLS ── */
+  .school-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 24px;
+  }
+  .school-pill {
+    padding: 4px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 1px;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink-mid);
+    background: transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+  }
+  .school-pill:hover { background: var(--tag-bg); }
+  .school-pill.active {
+    background: var(--ink);
+    color: var(--cream);
+    border-color: var(--ink);
+  }
+
+  /* ── ARTICLE GRID ── */
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1px;
+    background: var(--border);
+  }
+
+  /* ── ARTICLE CARD ── */
+  .article-card {
+    background: var(--cream);
+    padding: 22px 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .article-card:hover { background: #F5F0E6; }
+  .article-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--j-color, var(--crimson));
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .article-card:hover::before { opacity: 1; }
+
+  .card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .journal-badge {
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    padding: 2px 7px;
+    border-radius: 1px;
+    text-transform: uppercase;
+    font-weight: 700;
+    background: var(--j-color-bg, #F0EBE0);
+    color: var(--j-color, #3D3020);
+    border: 1px solid var(--j-color-border, rgba(45,36,22,0.2));
+    white-space: nowrap;
+  }
+  .content-type-tag {
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+    border-left: 1px solid var(--border);
+    padding-left: 8px;
+  }
+  .channel-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+    flex-shrink: 0;
+  }
+  .channel-dot.print { background: var(--crimson); }
+  .channel-dot.online { background: #2A7A4F; }
+
+  .card-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+    text-decoration: none;
+    display: block;
+  }
+  .card-title:hover { color: var(--crimson); }
+  .card-title:hover { text-decoration: underline; text-decoration-color: var(--crimson); }
+
+  .card-authors {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13px;
+    color: var(--ink-light);
+    font-style: italic;
+  }
+
+  .card-abstract {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--ink-mid);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex-grow: 1;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    margin-top: auto;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card-citation {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+    letter-spacing: 0.02em;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .card-date {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+    white-space: nowrap;
+  }
+  .card-pdf {
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    color: var(--crimson);
+    text-decoration: none;
+    border: 1px solid var(--crimson);
+    padding: 1px 6px;
+    border-radius: 1px;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .card-pdf:hover { background: var(--crimson); color: var(--cream); }
+
+  /* ── SEMANTIC TAGS ── */
+  .semantic-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .sem-tag {
+    font-family: 'Courier Prime', monospace;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    padding: 1px 6px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    border-radius: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--ink-faint);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px;
+    font-style: italic;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 2px solid var(--ink);
+    background: var(--cream-dark);
+    padding: 24px 32px;
+    text-align: center;
+  }
+  footer .footer-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  footer p {
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--ink-faint);
+    text-transform: uppercase;
+  }
+  footer a { color: var(--crimson); text-decoration: none; }
+
+  @media (max-width: 700px) {
+    .masthead-inner { grid-template-columns: 1fr; text-align: center; padding: 16px; gap: 8px; }
+    .masthead-left, .masthead-right { display: none; }
+    .masthead-title { border: none; padding: 0; }
+    .main { padding: 20px 16px 40px; }
+    .filterbar-inner { padding: 8px 16px; }
+    .articles-grid { grid-template-columns: 1fr; }
+    footer { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── MASTHEAD ── -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="masthead-left" id="masthead-left">
+      FLAGSHIP DIGEST<br>
+      LEGAL SCHOLARSHIP MONITOR<br>
+      <span id="masthead-date"></span>
+    </div>
+    <div class="masthead-title">
+      <h1>Clerk Sheep<br>Flagship</h1>
+      <div class="subtitle">T14 · Law Review Intelligence</div>
+    </div>
+    <div class="masthead-right">
+      <span class="count" id="total-count">—</span>
+      ARTICLES INDEXED<br>
+      <span id="journal-count">—</span> JOURNALS<br>
+      <span id="last-updated">—</span>
+    </div>
+  </div>
+</header>
+
+<!-- ── FILTER BAR ── -->
+<div class="filterbar">
+  <div class="filterbar-inner">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="search" placeholder="Search titles, authors, abstracts…">
+    </div>
+    <select id="filter-school">
+      <option value="">All Schools</option>
+    </select>
+    <select id="filter-topic">
+      <option value="">All Topics</option>
+    </select>
+    <select id="filter-type">
+      <option value="">All Types</option>
+      <option value="Article">Article</option>
+      <option value="Student Note">Student Note</option>
+      <option value="Essay">Essay</option>
+      <option value="Response">Response</option>
+      <option value="Book Review">Book Review</option>
+      <option value="Comment">Comment</option>
+      <option value="Symposium">Symposium</option>
+    </select>
+    <select id="filter-year">
+      <option value="">All Years</option>
+    </select>
+    <select id="sort-by">
+      <option value="date">Sort: Newest</option>
+      <option value="title">Sort: A–Z</option>
+      <option value="journal">Sort: Journal</option>
+    </select>
+    <button class="btn-clear" id="btn-clear">✕ Clear</button>
+  </div>
+</div>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- Stats strip -->
+  <div class="stats-strip">
+    <div class="stat-item"><strong id="stat-articles">—</strong> Articles</div>
+    <span class="divider">·</span>
+    <div class="stat-item"><strong id="stat-journals">—</strong> Journals</div>
+    <span class="divider">·</span>
+    <div class="stat-item"><strong id="stat-schools">—</strong> Schools</div>
+    <span class="divider">·</span>
+    <div class="stat-item">Since <strong id="stat-since">—</strong></div>
+    <div class="result-label" id="result-label"></div>
+  </div>
+
+  <!-- School pills -->
+  <div class="school-pills" id="school-pills"></div>
+
+  <!-- Grid -->
+  <div class="articles-grid" id="articles-grid"></div>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <p>Clerk Sheep Flagship &mdash; Flagship Law Review Digest</p>
+    <p id="footer-journals"></p>
+    <p>Generated by <a href="https://github.com/kaiwulaw/clerk-sheep-flagship">clerk-sheep-flagship</a></p>
+  </div>
+</footer>
+
+<script>
+// ── Journal metadata: school, display name, color ─────────────────────────
+const JOURNAL_META = {
+  HLR:    { name: 'Harvard Law Review',          school: 'Harvard',     color: '#A51C30' },
+  YLJ:    { name: 'Yale Law Journal',            school: 'Yale',        color: '#00356B' },
+  SLR:    { name: 'Stanford Law Review',         school: 'Stanford',    color: '#8C1515' },
+  COLR:   { name: 'Columbia Law Review',         school: 'Columbia',    color: '#1D3461' },
+  CLR:    { name: 'Cornell Law Review',          school: 'Cornell',     color: '#B31B1B' },
+  PLR:    { name: 'Penn Law Review',             school: 'Penn',        color: '#011F5B' },
+  MLR:    { name: 'Michigan Law Review',         school: 'Michigan',    color: '#00274C' },
+  VLR:    { name: 'Virginia Law Review',         school: 'Virginia',    color: '#232D4B' },
+  DLJ:    { name: 'Duke Law Journal',            school: 'Duke',        color: '#003087' },
+  UCLR:   { name: 'U. Chicago Law Review',       school: 'Chicago',     color: '#800000' },
+  GLJ:    { name: 'Georgetown Law Journal',      school: 'Georgetown',  color: '#041E42' },
+  NULR:   { name: 'Northwestern Law Review',     school: 'Northwestern',color: '#4E2A84' },
+  VandLR: { name: 'Vanderbilt Law Review',       school: 'Vanderbilt',  color: '#866D4B' },
+  NYULR:  { name: 'NYU Law Review',              school: 'NYU',         color: '#57068C' },
+};
+
+function jMeta(id) {
+  return JOURNAL_META[id] || { name: id, school: id, color: '#3D3020' };
+}
+function hexBg(hex, alpha) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+// ── Sample data (shown when no BAKED_DATA present) ────────────────────────
+const SAMPLE = [
+  { journal:'HLR', title:'Substantive Due Process After Dobbs', authors:'Laurence H. Tribe; Joshua Matz', url:'#', volume:'137', issue:'5', pub_date:'2026-01-15', channel:'print', content_type:'Article', topics:'Constitutional Law; Due Process', semantic_tags:'Constitutional Rights; Reproductive Rights', abstract:'This Article examines the post-Dobbs doctrinal landscape and argues that the Court\'s abandonment of substantive due process reasoning has implications far beyond reproductive rights, threatening the stability of fundamental rights jurisprudence more broadly.', pdf_url:'#', bluebook:'137 Harv. L. Rev. 1201 (2026)' },
+  { journal:'YLJ', title:'Platform Governance and the First Amendment', authors:'Jack M. Balkin', url:'#', volume:'135', issue:'3', pub_date:'2026-02-10', channel:'print', content_type:'Article', topics:'First Amendment; Platform Regulation', semantic_tags:'AI & Algorithms; Constitutional Rights', abstract:'Social media platforms have become the dominant infrastructure for public discourse, yet they operate under legal frameworks designed for a pre-internet era. This Article develops a new theory of platform governance grounded in First Amendment values and democratic legitimacy.', pdf_url:'#', bluebook:'135 Yale L.J. 622 (2026)' },
+  { journal:'SLR', title:'Algorithmic Sentencing and Equal Protection', authors:'Cecelia Klingele', url:'#', volume:'78', issue:'1', pub_date:'2026-01-28', channel:'print', content_type:'Article', topics:'Criminal Law; Equal Protection', semantic_tags:'AI & Algorithms; Criminal Justice', abstract:'Courts across the country are deploying machine learning tools to predict recidivism at bail, sentencing, and parole hearings. This Article argues that their use implicates equal protection guarantees and proposes constitutional standards for algorithmic transparency in criminal adjudication.', pdf_url:'#', bluebook:'78 Stan. L. Rev. 1 (2026)' },
+  { journal:'COLR', title:'Securities Fraud in the Age of Generative AI', authors:'Merritt B. Fox', url:'#', volume:'126', issue:'2', pub_date:'2026-02-20', channel:'print', content_type:'Article', topics:'Securities Regulation; AI', semantic_tags:'Corporate & Securities; AI & Algorithms', abstract:'The rise of generative AI tools capable of producing sophisticated financial analysis raises novel questions about the boundaries of securities fraud liability. This Article examines how existing Rule 10b-5 doctrine applies to AI-assisted market manipulation and proposes regulatory adaptations.', pdf_url:'#', bluebook:'126 Colum. L. Rev. 401 (2026)' },
+  { journal:'MLR', title:'Bankruptcy Exceptionalism and Sovereign Debt', authors:'Anna Gelpern; Mitu Gulati', url:'#', volume:'124', issue:'4', pub_date:'2025-11-15', channel:'print', content_type:'Article', topics:'Bankruptcy; International Finance', semantic_tags:'Corporate & Securities; International Law', abstract:'Sovereign debt restructuring occupies a peculiar position in international finance: it is simultaneously a creature of contract and a process that demands something approaching a rule of law. This Article traces the evolution of sovereign debt doctrine and proposes a framework for reform.', pdf_url:'#', bluebook:'124 Mich. L. Rev. 801 (2025)' },
+  { journal:'VLR', title:'Environmental Standing After TransUnion', authors:'Richard J. Lazarus', url:'#', volume:'112', issue:'2', pub_date:'2026-01-05', channel:'print', content_type:'Article', topics:'Environmental Law; Standing', semantic_tags:'Environmental & Climate; Constitutional Rights', abstract:'The Supreme Court\'s TransUnion decision significantly restricted standing doctrine, with potentially sweeping implications for environmental litigation. This Article examines how lower courts have applied TransUnion in environmental cases and argues for a standing doctrine responsive to ecological harm.', pdf_url:'#', bluebook:'112 Va. L. Rev. 301 (2026)' },
+  { journal:'GLJ', title:'Immigration Detention and the Suspension Clause', authors:'Gerald L. Neuman', url:'#', volume:'114', issue:'1', pub_date:'2026-03-01', channel:'print', content_type:'Article', topics:'Immigration; Habeas Corpus', semantic_tags:'Immigration & Citizenship; Constitutional Rights', abstract:'The indefinite civil detention of noncitizens raises fundamental questions about the constitutional limits of executive power. This Article argues that prolonged immigration detention without judicial review violates the Suspension Clause and proposes a framework for habeas corpus relief.', pdf_url:'#', bluebook:'114 Geo. L.J. 55 (2026)' },
+  { journal:'CLR', title:'Her Fundamental Right to Procreate', authors:'Yasmine Leila Kasra', url:'#', volume:'111', issue:'1', pub_date:'2026-03-17', channel:'print', content_type:'Student Note', topics:'Constitutional Law; Reproductive Rights', semantic_tags:'Constitutional Rights; Reproductive Rights', abstract:'This Note argues that state abortion bans with narrow health exceptions violate the substantive due process right to procreate under Skinner v. Oklahoma. By chilling physicians from acting, these bans cause preventable injury to women\'s fertility and lives.', pdf_url:'#', bluebook:'111 Cornell L. Rev. — (2026)' },
+];
+
+// ── State ─────────────────────────────────────────────────────────────────
+let ALL_DATA = [];
+let activeSchool = '';
+
+function loadData() {
+  const raw = (typeof window.BAKED_DATA !== 'undefined' && window.BAKED_DATA.length > 0)
+    ? window.BAKED_DATA : SAMPLE;
+  ALL_DATA = raw.map(a => ({
+    ...a,
+    authors_arr: (a.authors || '').split(';').map(s => s.trim()).filter(Boolean),
+    topics_arr:  (a.topics || '').split(';').map(s => s.trim()).filter(Boolean),
+    tags_arr:    (a.semantic_tags || '').split(';').map(s => s.trim()).filter(Boolean),
+    year:        a.pub_date ? a.pub_date.slice(0,4) : '',
+    school:      jMeta(a.journal).school,
+  }));
+}
+
+// ── Populate filters ───────────────────────────────────────────────────────
+function populateFilters() {
+  const schools = [...new Set(ALL_DATA.map(a => a.school))].sort();
+  const topics  = [...new Set(ALL_DATA.flatMap(a => a.topics_arr))].sort();
+  const years   = [...new Set(ALL_DATA.map(a => a.year).filter(Boolean))].sort((a,b)=>b-a);
+
+  const selSchool = document.getElementById('filter-school');
+  schools.forEach(s => selSchool.add(new Option(s, s)));
+
+  const selTopic = document.getElementById('filter-topic');
+  topics.forEach(t => selTopic.add(new Option(t, t)));
+
+  const selYear = document.getElementById('filter-year');
+  years.forEach(y => selYear.add(new Option(y, y)));
+
+  // School pills
+  const pillsEl = document.getElementById('school-pills');
+  schools.forEach(s => {
+    const meta = Object.values(JOURNAL_META).find(m => m.school === s);
+    const color = meta ? meta.color : '#3D3020';
+    const btn = document.createElement('button');
+    btn.className = 'school-pill';
+    btn.textContent = s;
+    btn.dataset.school = s;
+    btn.style.setProperty('--pill-color', color);
+    btn.addEventListener('click', () => {
+      activeSchool = (activeSchool === s) ? '' : s;
+      document.querySelectorAll('.school-pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.school === activeSchool);
+        if (p.dataset.school === activeSchool) {
+          p.style.background = color;
+          p.style.borderColor = color;
+          p.style.color = '#FAF7EF';
+        } else {
+          p.style.background = '';
+          p.style.borderColor = '';
+          p.style.color = '';
+        }
+      });
+      render();
+    });
+    pillsEl.appendChild(btn);
+  });
+}
+
+// ── Filter & sort ─────────────────────────────────────────────────────────
+function getFiltered() {
+  const q     = document.getElementById('search').value.toLowerCase().trim();
+  const sch   = document.getElementById('filter-school').value;
+  const topic = document.getElementById('filter-topic').value;
+  const type  = document.getElementById('filter-type').value;
+  const year  = document.getElementById('filter-year').value;
+  const sort  = document.getElementById('sort-by').value;
+
+  let data = ALL_DATA.filter(a => {
+    if (q && !a.title.toLowerCase().includes(q)
+           && !a.authors.toLowerCase().includes(q)
+           && !(a.abstract||'').toLowerCase().includes(q)
+           && !a.topics.toLowerCase().includes(q)) return false;
+    if (sch   && a.school !== sch)          return false;
+    if (activeSchool && a.school !== activeSchool) return false;
+    if (topic && !a.topics_arr.includes(topic)) return false;
+    if (type  && a.content_type !== type)   return false;
+    if (year  && a.year !== year)           return false;
+    return true;
+  });
+
+  data.sort((a,b) => {
+    if (sort === 'date')    return (b.pub_date||'').localeCompare(a.pub_date||'');
+    if (sort === 'title')   return a.title.localeCompare(b.title);
+    if (sort === 'journal') return a.journal.localeCompare(b.journal);
+    return 0;
+  });
+
+  return data;
+}
+
+// ── Render cards ──────────────────────────────────────────────────────────
+function formatDate(d) {
+  if (!d) return '';
+  try {
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-US', { month:'short', year:'numeric' });
+  } catch { return d.slice(0,7); }
+}
+
+function renderCard(a) {
+  const meta  = jMeta(a.journal);
+  const color = meta.color;
+  const bg    = hexBg(color, 0.08);
+  const borderC = hexBg(color, 0.25);
+
+  const card = document.createElement('div');
+  card.className = 'article-card';
+  card.style.setProperty('--j-color', color);
+  card.style.setProperty('--j-color-bg', bg);
+  card.style.setProperty('--j-color-border', borderC);
+
+  const authors = a.authors_arr.slice(0,3).join('; ')
+    + (a.authors_arr.length > 3 ? ' et al.' : '');
+
+  const tagsHtml = a.tags_arr.slice(0,3)
+    .map(t => `<span class="sem-tag">${t}</span>`).join('');
+
+  const pdfBtn = a.pdf_url && a.pdf_url !== '#'
+    ? `<a class="card-pdf" href="${a.pdf_url}" target="_blank" rel="noopener">PDF</a>` : '';
+
+  card.innerHTML = `
+    <div class="card-meta">
+      <span class="journal-badge">${a.journal}</span>
+      <span class="channel-dot ${a.channel||''}"></span>
+      ${a.content_type ? `<span class="content-type-tag">${a.content_type}</span>` : ''}
+    </div>
+    <a class="card-title" href="${a.url}" target="_blank" rel="noopener">${a.title}</a>
+    ${authors ? `<div class="card-authors">${authors}</div>` : ''}
+    ${a.abstract ? `<div class="card-abstract">${a.abstract}</div>` : ''}
+    ${tagsHtml ? `<div class="semantic-tags">${tagsHtml}</div>` : ''}
+    <div class="card-footer">
+      <span class="card-citation">${a.bluebook || ''}</span>
+      <span class="card-date">${formatDate(a.pub_date)}</span>
+      ${pdfBtn}
+    </div>
+  `;
+  return card;
+}
+
+// ── Main render ───────────────────────────────────────────────────────────
+function render() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('articles-grid');
+  grid.innerHTML = '';
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.textContent = 'No articles match the current filters.';
+    grid.appendChild(empty);
+  } else {
+    filtered.forEach(a => grid.appendChild(renderCard(a)));
+  }
+
+  document.getElementById('result-label').textContent =
+    `${filtered.length} of ${ALL_DATA.length} articles`;
+  document.getElementById('stat-articles').textContent = ALL_DATA.length;
+
+  const uniqueJournals = [...new Set(ALL_DATA.map(a => a.journal))];
+  const uniqueSchools  = [...new Set(ALL_DATA.map(a => a.school))];
+  document.getElementById('stat-journals').textContent = uniqueJournals.length;
+  document.getElementById('stat-schools').textContent  = uniqueSchools.length;
+  document.getElementById('total-count').textContent   = ALL_DATA.length;
+  document.getElementById('journal-count').textContent = uniqueJournals.length;
+
+  const years = ALL_DATA.map(a => a.year).filter(Boolean).sort();
+  document.getElementById('stat-since').textContent = years[0] || '—';
+
+  document.getElementById('footer-journals').textContent =
+    uniqueJournals.join(' · ');
+}
+
+// ── Date / metadata init ───────────────────────────────────────────────────
+document.getElementById('masthead-date').textContent =
+  new Date().toLocaleDateString('en-US', { month:'long', day:'numeric', year:'numeric' }).toUpperCase();
+document.getElementById('last-updated').textContent =
+  'UPDATED ' + new Date().toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' }).toUpperCase();
+
+// ── Event listeners ────────────────────────────────────────────────────────
+['search','filter-school','filter-topic','filter-type','filter-year','sort-by']
+  .forEach(id => document.getElementById(id).addEventListener('input', render));
+
+document.getElementById('btn-clear').addEventListener('click', () => {
+  document.getElementById('search').value = '';
+  ['filter-school','filter-topic','filter-type','filter-year'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  activeSchool = '';
+  document.querySelectorAll('.school-pill').forEach(p => {
+    p.classList.remove('active');
+    p.style.background = p.style.borderColor = p.style.color = '';
+  });
+  render();
+});
+
+// ── Boot ───────────────────────────────────────────────────────────────────
+loadData();
+populateFilters();
+render();
+</script>
+</body>
+</html>
